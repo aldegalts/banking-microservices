@@ -1,0 +1,17 @@
+# Тестовый профиль — переопределяет основной application.yml.
+# Подключение к БД задаётся динамически через @DynamicPropertySource,
+# потому что порт контейнера Testcontainers назначается случайно.
+
+spring:
+  jpa:
+    hibernate:
+      # create-drop — Hibernate создаёт таблицы при старте и удаляет при остановке.
+      # В тестах это ок: каждый запуск начинается с чистой схемы.
+      # В production — никогда! Только validate + Flyway.
+      ddl-auto: create-drop
+    show-sql: true
+
+  # Отключаем Flyway в тестах — Hibernate сам создаст таблицы по Entity.
+  # Это быстрее и проще для тестов. Flyway тестируем отдельно.
+  flyway:
+    enabled: false

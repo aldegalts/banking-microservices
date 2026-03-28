@@ -4,3 +4,32 @@ server:
 spring:
   application:
     name: user-service
+
+  # Подключение к PostgreSQL.
+  # Spring Boot автоматически создаёт DataSource (пул соединений) по этим параметрам.
+  datasource:
+    url: jdbc:postgresql://localhost:5432/user_service_db
+    username: postgres
+    password: postgres
+
+  # JPA/Hibernate настройки
+  jpa:
+    # ddl-auto=validate — Hibernate НЕ создаёт/изменяет таблицы сам.
+    # Он только проверяет, что Entity совпадает со схемой БД.
+    # Создание таблиц — ответственность Flyway (миграции).
+    hibernate:
+      ddl-auto: validate
+    # Показывать SQL-запросы в логах (полезно при разработке)
+    show-sql: true
+    properties:
+      hibernate:
+        # Форматировать SQL в логах для читаемости
+        format_sql: true
+
+  # Flyway — автоматические миграции БД.
+  # При старте приложения Flyway ищет SQL-файлы в classpath:db/migration
+  # и выполняет их по порядку версий (V1__, V2__, ...).
+  flyway:
+    enabled: true
+    # Если БД пустая — создать таблицу flyway_schema_history и применить все миграции
+    baseline-on-migrate: true

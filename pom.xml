@@ -4,14 +4,129 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
+    <!-- Наследуем Spring Boot Parent: управление версиями всех Spring-зависимостей -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.2.5</version>
+        <relativePath/>
+    </parent>
+
     <groupId>com.degaltseva</groupId>
     <artifactId>banking-microservices</artifactId>
     <version>1.0-SNAPSHOT</version>
+    <!-- pom packaging = этот модуль не содержит код, только управляет дочерними -->
+    <packaging>pom</packaging>
 
+    <name>Banking Microservices</name>
+    <description>Pet project: Banking application with microservices architecture</description>
+
+    <!-- Все версии в одном месте — легко обновлять -->
     <properties>
-        <maven.compiler.source>17</maven.compiler.source>
-        <maven.compiler.target>17</maven.compiler.target>
+        <java.version>17</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <spring-cloud.version>2023.0.1</spring-cloud.version>
+        <mapstruct.version>1.5.5.Final</mapstruct.version>
+        <springdoc-openapi.version>2.5.0</springdoc-openapi.version>
+        <testcontainers.version>1.19.8</testcontainers.version>
     </properties>
+
+    <!-- Дочерние модули — Maven собирает их в указанном порядке -->
+    <modules>
+        <module>api-gateway</module>
+        <module>user-service</module>
+        <module>account-service</module>
+        <module>transaction-service</module>
+        <module>notification-service</module>
+    </modules>
+
+    <!--
+        dependencyManagement — "каталог" библиотек с зафиксированными версиями.
+        Дочерний модуль подключает зависимость БЕЗ указания версии —
+        она берётся отсюда. Это гарантирует одинаковые версии во всех модулях.
+    -->
+    <dependencyManagement>
+        <dependencies>
+            <!-- Spring Cloud BOM — управление версиями Spring Cloud библиотек (Gateway и др.) -->
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- MapStruct — генерация маппинга DTO <-> Entity в compile time -->
+            <dependency>
+                <groupId>org.mapstruct</groupId>
+                <artifactId>mapstruct</artifactId>
+                <version>${mapstruct.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.mapstruct</groupId>
+                <artifactId>mapstruct-processor</artifactId>
+                <version>${mapstruct.version}</version>
+            </dependency>
+
+            <!-- SpringDoc OpenAPI — автогенерация Swagger UI из кода -->
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+                <version>${springdoc-openapi.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webflux-ui</artifactId>
+                <version>${springdoc-openapi.version}</version>
+            </dependency>
+
+            <!-- Testcontainers — поднимает реальные Docker-контейнеры для интеграционных тестов -->
+            <dependency>
+                <groupId>org.testcontainers</groupId>
+                <artifactId>testcontainers-bom</artifactId>
+                <version>${testcontainers.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <!--
+        dependencies на уровне parent — попадают во ВСЕ дочерние модули автоматически.
+        Сюда кладём только то, что нужно абсолютно везде.
+    -->
+    <dependencies>
+        <!-- Lombok — генерация getters/setters/constructors в compile time -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- Тестовые зависимости — нужны всем модулям -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <!-- Исключаем Lombok из итогового JAR — он нужен только при компиляции -->
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 
 </project>

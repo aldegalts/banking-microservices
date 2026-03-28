@@ -44,3 +44,5 @@ build/
 ### Logs ###
 *.log
 logs/
+/.idea/
+/.mvn/

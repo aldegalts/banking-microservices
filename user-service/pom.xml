@@ -15,11 +15,110 @@
     <description>Управление пользователями, регистрация, аутентификация</description>
 
     <dependencies>
-        <!-- Spring MVC — обычный синхронный веб-сервер (Tomcat) -->
+        <!-- Spring MVC — веб-сервер (Tomcat), обработка HTTP-запросов -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
+
+        <!-- Spring Data JPA — Hibernate ORM + Repository-паттерн.
+             Позволяет работать с БД через Java-объекты (Entity),
+             а Spring Data автоматически генерирует SQL по именам методов. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <!-- JDBC-драйвер PostgreSQL — через него JPA подключается к БД -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- Flyway — миграции БД. При старте приложения автоматически
+             выполняет SQL-скрипты из папки db/migration по порядку версий.
+             flyway-database-postgresql — адаптер для PostgreSQL. -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
+        <!-- Bean Validation — аннотации @NotBlank, @Email, @Size и т.д.
+             Spring автоматически валидирует DTO при @Valid в контроллере. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- SpringDoc OpenAPI — сканирует контроллеры и генерирует
+             Swagger UI (http://localhost:8081/swagger-ui.html).
+             Версия берётся из dependencyManagement в parent pom. -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+        </dependency>
+
+        <!-- MapStruct — генерирует код маппинга Entity<->DTO при компиляции.
+             В отличие от ручного маппинга — нет дублирования кода.
+             В отличие от ModelMapper — нет reflection, работает быстрее. -->
+        <dependency>
+            <groupId>org.mapstruct</groupId>
+            <artifactId>mapstruct</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.mapstruct</groupId>
+            <artifactId>mapstruct-processor</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- === Тестовые зависимости === -->
+
+        <!-- Testcontainers — поднимает настоящий PostgreSQL в Docker
+             для интеграционных тестов. Тест работает с реальной БД,
+             а не с in-memory H2 (которая отличается от PostgreSQL). -->
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Настройка компилятора: MapStruct + Lombok должны работать вместе.
+                 MapStruct генерирует маппинг-код, Lombok генерирует getters/setters —
+                 порядок annotation processors важен. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                        <!-- lombok-mapstruct-binding нужен, чтобы Lombok создал
+                             getters/setters ДО того, как MapStruct будет их использовать -->
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok-mapstruct-binding</artifactId>
+                            <version>0.2.0</version>
+                        </path>
+                        <path>
+                            <groupId>org.mapstruct</groupId>
+                            <artifactId>mapstruct-processor</artifactId>
+                            <version>${mapstruct.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 
 </project>
